@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wildwood Retreat — Роскошный лесной глэмпинг</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+<link rel="preconnect" href="https://fonts.cdnfonts.com">
+<link href="https://fonts.cdnfonts.com/css/cormorant-garamond" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/montserrat" rel="stylesheet">
+<style>
+  :root {
+    --clr-bg: #0f1a0f;
+    --clr-bg-light: #1a2e1a;
+    --clr-accent: #c8a45a;
+    --clr-accent-light: #e0c67e;
+    --clr-text: #e8e4d9;
+    --clr-text-muted: #9a9585;
+    --clr-white: #faf8f0;
+    --clr-dark: #0a120a;
+    --ff-heading: 'Cormorant Garamond', Georgia, serif;
+    --ff-body: 'Montserrat', system-ui, sans-serif;
+    --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--clr-accent) var(--clr-dark); }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--clr-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--clr-accent); border-radius: 4px; }
+  body { font-family: var(--ff-body); background: var(--clr-bg); color: var(--clr-text); overflow-x: hidden; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+  .cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; border-radius: 50%; mix-blend-mode: difference; }
+  .cursor-dot { width: 8px; height: 8px; background: var(--clr-accent); transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s; }
+  .cursor-ring { width: 40px; height: 40px; border: 1.5px solid var(--clr-accent); transform: translate(-50%, -50%); transition: width 0.3s, height 0.3s; }
+  .cursor-dot.hovering { width: 14px; height: 14px; }
+  .cursor-ring.hovering { width: 56px; height: 56px; }
+  @media (max-width: 768px) { .cursor-dot, .cursor-ring { display: none; } }
+
+  .loader { position: fixed; inset: 0; background: var(--clr-dark); z-index: 10000; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px; }
+  .loader-logo { font-family: var(--ff-heading); font-size: 2.5rem; color: var(--clr-accent); letter-spacing: 6px; text-transform: uppercase; }
+  .loader-bar-track { width: 200px; height: 2px; background: rgba(200, 164, 90, 0.15); border-radius: 2px; overflow: hidden; }
+  .loader-bar { width: 0%; height: 100%; background: var(--clr-accent); border-radius: 2px; }
+  .loader-hidden { opacity: 0; pointer-events: none; transition: opacity 0.6s; }
+
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; transition: background 0.4s, padding 0.4s, backdrop-filter 0.4s; }
+  .nav.scrolled { background: rgba(10, 18, 10, 0.85); backdrop-filter: blur(20px); padding: 14px 48px; border-bottom: 1px solid rgba(200, 164, 90, 0.1); }
+  .nav-logo { font-family: var(--ff-heading); font-size: 1.6rem; color: var(--clr-white); text-decoration: none; letter-spacing: 3px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .nav-logo svg { width: 28px; height: 28px; }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a { color: var(--clr-text-muted); text-decoration: none; font-size: 0.82rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500; position: relative; transition: color var(--transition); }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--clr-accent); transition: width var(--transition); }
+  .nav-links a:hover { color: var(--clr-white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta { background: transparent; border: 1px solid var(--clr-accent); color: var(--clr-accent); padding: 10px 28px; font-family: var(--ff-body); font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all var(--transition); text-decoration: none; }
+  .nav-cta:hover { background: var(--clr-accent); color: var(--clr-dark); }
+  .nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 8px; }
+  .nav-toggle span { width: 24px; height: 2px; background: var(--clr-white); transition: all 0.3s; display: block; }
+  .nav-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+  .nav-toggle.active span:nth-child(2) { opacity: 0; }
+  .nav-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+  .mobile-menu { position: fixed; inset: 0; background: var(--clr-dark); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+  .mobile-menu.open { opacity: 1; pointer-events: all; }
+  .mobile-menu a { font-family: var(--ff-heading); font-size: 2rem; color: var(--clr-text); text-decoration: none; letter-spacing: 2px; transition: color 0.3s; }
+  .mobile-menu a:hover { color: var(--clr-accent); }
+  @media (max-width: 900px) { .nav { padding: 16px 24px; } .nav.scrolled { padding: 12px 24px; } .nav-links, .nav-cta { display: none; } .nav-toggle { display: flex; } }
+
+  .hero { position: relative; height: 100vh; min-height: 700px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: url('https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/149e62331-4f6d-4e0d-8bf2-58b3c29095c7.png') center/cover no-repeat; transform: scale(1.1); }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 18, 10, 0.3) 0%, rgba(10, 18, 10, 0.5) 50%, rgba(10, 18, 10, 0.9) 100%); }
+  .hero-content { position: relative; z-index: 2; text-align: center; max-width: 800px; padding: 0 24px; }
+  .hero-tag { font-size: 0.8rem; letter-spacing: 4px; text-transform: uppercase; color: var(--clr-accent); margin-bottom: 24px; font-weight: 500; display: inline-flex; align-items: center; gap: 12px; }
+  .hero-tag::before, .hero-tag::after { content: ''; width: 40px; height: 1px; background: var(--clr-accent); }
+  .hero-title { font-family: var(--ff-heading); font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 300; line-height: 1.1; color: var(--clr-white); margin-bottom: 24px; letter-spacing: 1px; }
+  .hero-title em { font-style: italic; color: var(--clr-accent); }
+  .hero-subtitle { font-size: 1.05rem; color: var(--clr-text-muted); max-width: 560px; margin: 0 auto 40px; line-height: 1.8; font-weight: 300; }
+  .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--clr-accent); color: var(--clr-dark); padding: 16px 44px; border: none; font-family: var(--ff-body); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all var(--transition); text-decoration: none; font-weight: 600; position: relative; overflow: hidden; }
+  .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.5s; }
+  .btn-primary:hover::before { left: 100%; }
+  .btn-primary:hover { background: var(--clr-accent-light); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(200, 164, 90, 0.3); }
+  .btn-outline { background: transparent; color: var(--clr-white); padding: 16px 44px; border: 1px solid rgba(255,255,255,0.3); font-family: var(--ff-body); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all var(--transition); text-decoration: none; font-weight: 500; }
+  .btn-outline:hover { border-color: var(--clr-accent); color: var(--clr-accent); transform: translateY(-2px); }
+  .hero-scroll { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--clr-text-muted); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; animation: heroScrollBounce 2s infinite; }
+  .hero-scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--clr-accent), transparent); }
+  @keyframes heroScrollBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+  .marquee-section { padding: 20px 0; background: var(--clr-accent); overflow: hidden; position: relative; }
+  .marquee-track { display: flex; width: max-content; animation: marquee 30s linear infinite; }
+  .marquee-item { font-family: var(--ff-heading); font-size: 1.1rem; color: var(--clr-dark); white-space: nowrap; padding: 0 40px; letter-spacing: 3px; text-transform: uppercase; display: flex; align-items: center; gap: 40px; font-weight: 500; }
+  .marquee-dot { width: 6px; height: 6px; background: var(--clr-dark); border-radius: 50%; opacity: 0.5; }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  .section { padding: 120px 48px; position: relative; }
+  @media (max-width: 768px) { .section { padding: 80px 24px; } }
+  .section-header { text-align: center; max-width: 700px; margin: 0 auto 72px; }
+  .section-tag { font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--clr-accent); margin-bottom: 16px; display: block; font-weight: 500; }
+  .section-title { font-family: var(--ff-heading); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 300; color: var(--clr-white); line-height: 1.2; margin-bottom: 20px; }
+  .section-desc { color: var(--clr-text-muted); font-size: 0.95rem; line-height: 1.8; font-weight: 300; }
+  .section-divider { width: 60px; height: 1px; background: var(--clr-accent); margin: 24px auto 0; position: relative; }
+  .section-divider::after { content: '◆'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--clr-accent); font-size: 0.5rem; background: var(--clr-bg); padding: 0 12px; }
+
+  .about { background: var(--clr-bg); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .about-image-wrap { position: relative; }
+  .about-image { width: 100%; height: 500px; object-fit: cover; border-radius: 4px; display: block; }
+  .about-image-accent { position: absolute; top: -20px; left: -20px; width: 100%; height: 100%; border: 1px solid var(--clr-accent); border-radius: 4px; z-index: -1; }
+  .about-stats { position: absolute; bottom: -30px; right: -30px; background: var(--clr-accent); color: var(--clr-dark); padding: 28px 36px; display: flex; gap: 32px; border-radius: 4px; }
+  .about-stat-num { font-family: var(--ff-heading); font-size: 2.2rem; font-weight: 700; line-height: 1; }
+  .about-stat-label { font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+  .about-text .section-tag { text-align: left; }
+  .about-text .section-title { text-align: left; }
+  .about-text p { color: var(--clr-text-muted); line-height: 1.9; margin-bottom: 20px; font-weight: 300; font-size: 0.95rem; }
+  .about-features { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+  .about-feature { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--clr-text); }
+  .about-feature svg { width: 18px; height: 18px; color: var(--clr-accent); flex-shrink: 0; }
+  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; gap: 60px; } .about-image { height: 350px; } .about-stats { bottom: -20px; right: 0; padding: 20px 24px; gap: 24px; } .about-image-accent { display: none; } }
+
+  .accommodations { background: var(--clr-dark); }
+  .acc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1200px; margin: 0 auto; }
+  .acc-card { position: relative; border-radius: 6px; overflow: hidden; cursor: pointer; }
+  .acc-card-img { width: 100%; height: 420px; object-fit: cover; transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); display: block; }
+  .acc-card:hover .acc-card-img { transform: scale(1.08); }
+  .acc-card-overlay { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10, 18, 10, 0.95) 0%, rgba(10, 18, 10, 0.1) 60%); display: flex; flex-direction: column; justify-content: flex-end; padding: 36px; transition: background 0.4s; }
+  .acc-card:hover .acc-card-overlay { background: linear-gradient(0deg, rgba(10, 18, 10, 0.98) 0%, rgba(10, 18, 10, 0.3) 60%); }
+  .acc-card-name { font-family: var(--ff-heading); font-size: 1.8rem; color: var(--clr-white); margin-bottom: 8px; font-weight: 400; }
+  .acc-card-desc { color: var(--clr-text-muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 20px; font-weight: 300; max-height: 0; overflow: hidden; transition: max-height 0.5s, opacity 0.4s; opacity: 0; }
+  .acc-card:hover .acc-card-desc { max-height: 120px; opacity: 1; }
+  .acc-card-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 20px; }
+  .acc-card-price-num { font-family: var(--ff-heading); font-size: 1.8rem; color: var(--clr-accent); font-weight: 600; }
+  .acc-card-price-period { font-size: 0.75rem; color: var(--clr-text-muted); }
+  .acc-card-features { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+  .acc-card-feat { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--clr-text-muted); }
+  .acc-card-feat svg { width: 14px; height: 14px; color: var(--clr-accent); }
+  .acc-card-btn { display: inline-flex; align-items: center; gap: 8px; color: var(--clr-accent); font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; text-decoration: none; font-weight: 600; transition: gap 0.3s; }
+  .acc-card-btn:hover { gap: 14px; }
+  .acc-card-btn svg { width: 16px; height: 16px; transition: transform 0.3s; }
+  .acc-card-btn:hover svg { transform: translateX(4px); }
+  .acc-card-badge { position: absolute; top: 20px; right: 20px; background: var(--clr-accent); color: var(--clr-dark); padding: 6px 16px; font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; border-radius: 2px; z-index: 2; }
+  @media (max-width: 900px) { .acc-grid { grid-template-columns: 1fr; max-width: 500px; } .acc-card-img { height: 320px; } .acc-card-desc { max-height: 120px; opacity: 1; } }
+
+  .gallery { background: var(--clr-bg); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 280px); gap: 16px; max-width: 1200px; margin: 0 auto; }
+  .gallery-item { position: relative; border-radius: 4px; overflow: hidden; cursor: pointer; }
+  .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+  .gallery-item:nth-child(4) { grid-column: span 2; }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; display: block; }
+  .gallery-item:hover img { transform: scale(1.06); }
+  .gallery-item-overlay { position: absolute; inset: 0; background: rgba(10, 18, 10, 0.4); opacity: 0; transition: opacity 0.4s; display: flex; align-items: center; justify-content: center; }
+  .gallery-item:hover .gallery-item-overlay { opacity: 1; }
+  .gallery-zoom { width: 48px; height: 48px; border: 1px solid var(--clr-white); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--clr-white); transform: scale(0.6); opacity: 0; transition: all 0.4s; }
+  .gallery-item:hover .gallery-zoom { transform: scale(1); opacity: 1; }
+  @media (max-width: 768px) { .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; } .gallery-item:nth-child(1) { grid-column: span 2; } .gallery-item:nth-child(4) { grid-column: span 1; } .gallery-item { height: 220px; } }
+
+  .experiences { background: var(--clr-dark); }
+  .exp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1200px; margin: 0 auto; }
+  .exp-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(200, 164, 90, 0.08); border-radius: 6px; padding: 40px 28px; text-align: center; transition: all var(--transition); position: relative; overflow: hidden; }
+  .exp-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--clr-accent); transform: scaleX(0); transition: transform var(--transition); }
+  .exp-card:hover::before { transform: scaleX(1); }
+  .exp-card:hover { background: rgba(200, 164, 90, 0.06); border-color: rgba(200, 164, 90, 0.2); transform: translateY(-8px); }
+  .exp-icon { width: 56px; height: 56px; margin: 0 auto 20px; color: var(--clr-accent); }
+  .exp-card h3 { font-family: var(--ff-heading); font-size: 1.3rem; color: var(--clr-white); margin-bottom: 12px; font-weight: 400; }
+  .exp-card p { color: var(--clr-text-muted); font-size: 0.85rem; line-height: 1.7; font-weight: 300; }
+  @media (max-width: 900px) { .exp-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .exp-grid { grid-template-columns: 1fr; } }
+
+  .parallax-section { position: relative; height: 500px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .parallax-bg { position: absolute; inset: -100px; background: url('https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/1688e246e-5a7c-4a8e-82ea-ce2859ffd1e6.png') center/cover no-repeat; }
+  .parallax-overlay { position: absolute; inset: 0; background: rgba(10, 18, 10, 0.7); }
+  .parallax-content { position: relative; z-index: 2; text-align: center; max-width: 700px; padding: 0 24px; }
+  .parallax-quote { font-family: var(--ff-heading); font-size: clamp(1.6rem, 3.5vw, 2.6rem); font-style: italic; color: var(--clr-white); line-height: 1.4; margin-bottom: 20px; font-weight: 300; }
+  .parallax-author { color: var(--clr-accent); font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; }
+
+  .pricing { background: var(--clr-bg); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1100px; margin: 0 auto; align-items: start; }
+  .pricing-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(200, 164, 90, 0.1); border-radius: 8px; padding: 48px 36px; text-align: center; transition: all var(--transition); position: relative; }
+  .pricing-card.featured { background: rgba(200, 164, 90, 0.06); border-color: var(--clr-accent); transform: scale(1.05); }
+  .pricing-card:hover { border-color: rgba(200, 164, 90, 0.3); transform: translateY(-6px); }
+  .pricing-card.featured:hover { transform: scale(1.05) translateY(-6px); }
+  .pricing-popular { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); background: var(--clr-accent); color: var(--clr-dark); padding: 6px 24px; font-size: 0.7rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; border-radius: 0 0 6px 6px; }
+  .pricing-name { font-family: var(--ff-heading); font-size: 1.5rem; color: var(--clr-white); margin-bottom: 8px; font-weight: 400; }
+  .pricing-desc { color: var(--clr-text-muted); font-size: 0.82rem; margin-bottom: 28px; font-weight: 300; }
+  .pricing-amount { margin-bottom: 28px; }
+  .pricing-currency { font-size: 1.2rem; color: var(--clr-accent); vertical-align: top; font-family: var(--ff-heading); }
+  .pricing-value { font-family: var(--ff-heading); font-size: 3.5rem; color: var(--clr-white); font-weight: 600; line-height: 1; }
+  .pricing-period { font-size: 0.8rem; color: var(--clr-text-muted); }
+  .pricing-features { list-style: none; margin-bottom: 32px; text-align: left; }
+  .pricing-features li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--clr-text-muted); font-size: 0.88rem; display: flex; align-items: center; gap: 10px; font-weight: 300; }
+  .pricing-features li svg { width: 16px; height: 16px; color: var(--clr-accent); flex-shrink: 0; }
+  .pricing-btn { width: 100%; padding: 14px; border: 1px solid var(--clr-accent); background: transparent; color: var(--clr-accent); font-family: var(--ff-body); font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all var(--transition); border-radius: 4px; font-weight: 600; }
+  .pricing-btn:hover, .pricing-card.featured .pricing-btn { background: var(--clr-accent); color: var(--clr-dark); }
+  .pricing-card.featured .pricing-btn:hover { background: var(--clr-accent-light); }
+  @media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; max-width: 420px; } .pricing-card.featured { transform: none; } .pricing-card.featured:hover { transform: translateY(-6px); } }
+
+  .testimonials { background: var(--clr-dark); }
+  .testimonials-slider { max-width: 900px; margin: 0 auto; position: relative; overflow: hidden; }
+  .testimonials-track { display: flex; transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .testimonial-slide { min-width: 100%; padding: 0 24px; text-align: center; }
+  .testimonial-stars { display: flex; justify-content: center; gap: 4px; margin-bottom: 28px; }
+  .testimonial-stars svg { width: 20px; height: 20px; color: var(--clr-accent); fill: var(--clr-accent); }
+  .testimonial-text { font-family: var(--ff-heading); font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-style: italic; color: var(--clr-white); line-height: 1.6; margin-bottom: 32px; font-weight: 300; }
+  .testimonial-author { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .testimonial-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--clr-accent); display: flex; align-items: center; justify-content: center; font-family: var(--ff-heading); font-size: 1.2rem; color: var(--clr-dark); font-weight: 700; }
+  .testimonial-info h4 { color: var(--clr-white); font-size: 0.95rem; font-weight: 500; }
+  .testimonial-info span { color: var(--clr-text-muted); font-size: 0.8rem; }
+  .testimonial-controls { display: flex; justify-content: center; gap: 12px; margin-top: 40px; }
+  .testimonial-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--clr-accent); background: transparent; cursor: pointer; transition: all 0.3s; }
+  .testimonial-dot.active { background: var(--clr-accent); }
+  .testimonial-arrows { display: flex; justify-content: center; gap: 16px; margin-top: 24px; }
+  .testimonial-arrow { width: 44px; height: 44px; border: 1px solid rgba(200, 164, 90, 0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s; background: none; color: var(--clr-accent); }
+  .testimonial-arrow:hover { background: var(--clr-accent); color: var(--clr-dark); border-color: var(--clr-accent); }
+
+  .faq { background: var(--clr-bg); }
+  .faq-list { max-width: 800px; margin: 0 auto; }
+  .faq-item { border-bottom: 1px solid rgba(200, 164, 90, 0.1); overflow: hidden; }
+  .faq-question { width: 100%; background: none; border: none; padding: 28px 0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--clr-white); font-family: var(--ff-heading); font-size: 1.2rem; text-align: left; transition: color 0.3s; gap: 20px; }
+  .faq-question:hover { color: var(--clr-accent); }
+  .faq-icon { width: 28px; height: 28px; border: 1px solid var(--clr-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s; color: var(--clr-accent); }
+  .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--clr-accent); color: var(--clr-dark); }
+  .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), padding 0.3s; }
+  .faq-item.open .faq-answer { max-height: 300px; }
+  .faq-answer p { padding-bottom: 28px; color: var(--clr-text-muted); font-size: 0.92rem; line-height: 1.8; font-weight: 300; }
+
+  .cta-section { position: relative; padding: 140px 48px; overflow: hidden; text-align: center; }
+  .cta-bg { position: absolute; inset: 0; background: url('https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/1b22f3d3d-ea95-4e84-ac3d-131274aa1f06.png') center/cover no-repeat; }
+  .cta-overlay { position: absolute; inset: 0; background: rgba(10, 18, 10, 0.75); }
+  .cta-content { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+  .cta-title { font-family: var(--ff-heading); font-size: clamp(2rem, 4vw, 3rem); color: var(--clr-white); margin-bottom: 20px; font-weight: 300; line-height: 1.2; }
+  .cta-desc { color: var(--clr-text-muted); font-size: 1rem; margin-bottom: 40px; line-height: 1.8; font-weight: 300; }
+
+  .contact { background: var(--clr-dark); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; max-width: 1100px; margin: 0 auto; }
+  .contact-info h3 { font-family: var(--ff-heading); font-size: 1.8rem; color: var(--clr-white); margin-bottom: 20px; font-weight: 400; }
+  .contact-info p { color: var(--clr-text-muted); font-size: 0.92rem; line-height: 1.8; margin-bottom: 36px; font-weight: 300; }
+  .contact-detail { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+  .contact-detail-icon { width: 44px; height: 44px; border: 1px solid rgba(200, 164, 90, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--clr-accent); }
+  .contact-detail h4 { color: var(--clr-white); font-size: 0.9rem; margin-bottom: 4px; font-weight: 500; }
+  .contact-detail span { color: var(--clr-text-muted); font-size: 0.85rem; font-weight: 300; }
+  .contact-socials { display: flex; gap: 12px; margin-top: 36px; }
+  .contact-social { width: 44px; height: 44px; border: 1px solid rgba(200, 164, 90, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--clr-accent); transition: all 0.3s; text-decoration: none; }
+  .contact-social:hover { background: var(--clr-accent); color: var(--clr-dark); border-color: var(--clr-accent); }
+  .contact-form { display: flex; flex-direction: column; gap: 20px; }
+  .form-row { display: flex; gap: 20px; }
+  .form-group { flex: 1; display: flex; flex-direction: column; }
+  .form-group label { font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: var(--clr-text-muted); margin-bottom: 8px; }
+  .form-group input, .form-group textarea, .form-group select { background: rgba(255,255,255,0.04); border: 1px solid rgba(200, 164, 90, 0.15); border-radius: 4px; padding: 14px 18px; color: var(--clr-white); font-family: var(--ff-body); font-size: 0.9rem; transition: border-color 0.3s; outline: none; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--clr-accent); }
+  .form-group textarea { resize: vertical; min-height: 120px; }
+  .form-group select option { background: var(--clr-dark); }
+  .form-submit { align-self: flex-start; background: var(--clr-accent); color: var(--clr-dark); padding: 16px 48px; border: none; font-family: var(--ff-body); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all var(--transition); font-weight: 600; border-radius: 4px; }
+  .form-submit:hover { background: var(--clr-accent-light); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(200, 164, 90, 0.2); }
+  @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; gap: 48px; } .form-row { flex-direction: column; } }
+
+  .footer { background: var(--clr-bg); border-top: 1px solid rgba(200, 164, 90, 0.08); padding: 80px 48px 40px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; max-width: 1200px; margin: 0 auto 60px; }
+  .footer-brand .nav-logo { margin-bottom: 20px; }
+  .footer-brand p { color: var(--clr-text-muted); font-size: 0.88rem; line-height: 1.8; font-weight: 300; max-width: 300px; }
+  .footer-col h4 { font-family: var(--ff-heading); font-size: 1.1rem; color: var(--clr-white); margin-bottom: 20px; font-weight: 400; }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 10px; }
+  .footer-col a { color: var(--clr-text-muted); text-decoration: none; font-size: 0.85rem; transition: color 0.3s; font-weight: 300; }
+  .footer-col a:hover { color: var(--clr-accent); }
+  .footer-bottom { max-width: 1200px; margin: 0 auto; padding-top: 32px; border-top: 1px solid rgba(200, 164, 90, 0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer-bottom p { color: var(--clr-text-muted); font-size: 0.78rem; font-weight: 300; }
+  .footer-bottom-links { display: flex; gap: 24px; }
+  .footer-bottom-links a { color: var(--clr-text-muted); text-decoration: none; font-size: 0.78rem; transition: color 0.3s; font-weight: 300; }
+  .footer-bottom-links a:hover { color: var(--clr-accent); }
+  @media (max-width: 768px) { .footer { padding: 60px 24px 32px; } .footer-grid { grid-template-columns: 1fr 1fr; } .footer-bottom { flex-direction: column; text-align: center; } }
+
+  .back-to-top { position: fixed; bottom: 32px; right: 32px; width: 48px; height: 48px; border: 1px solid var(--clr-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--clr-accent); cursor: pointer; z-index: 100; opacity: 0; pointer-events: none; transition: all 0.4s; background: var(--clr-dark); }
+  .back-to-top.visible { opacity: 1; pointer-events: all; }
+  .back-to-top:hover { background: var(--clr-accent); color: var(--clr-dark); }
+
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  .lightbox { position: fixed; inset: 0; background: rgba(10, 18, 10, 0.95); z-index: 10000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.4s; cursor: zoom-out; }
+  .lightbox.open { opacity: 1; pointer-events: all; }
+  .lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 4px; }
+  .lightbox-close { position: absolute; top: 24px; right: 24px; width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--clr-white); cursor: pointer; background: none; font-size: 1.2rem; transition: all 0.3s; }
+  .lightbox-close:hover { background: var(--clr-accent); color: var(--clr-dark); border-color: var(--clr-accent); }
+
+  .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .particle { position: absolute; width: 3px; height: 3px; background: var(--clr-accent); border-radius: 50%; opacity: 0.3; animation: particleFloat linear infinite; }
+  @keyframes particleFloat { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.3; } 90% { opacity: 0.3; } 100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-logo">Wildwood</div>
+  <div class="loader-bar-track"><div class="loader-bar" id="loaderBar"></div></div>
+</div>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <img id="lightboxImg" src="" alt="Изображение галереи">
+</div>
+
+<nav class="nav" id="nav">
+  <a href="#hero" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L4 8v10a2 2 0 002 2h12a2 2 0 002-2V8l-8-6z"/><path d="M9 22V12h6v10"/><path d="M12 2v6"/></svg>
+    Wildwood
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">О нас</a></li>
+    <li><a href="#accommodations">Размещение</a></li>
+    <li><a href="#gallery">Галерея</a></li>
+    <li><a href="#experiences">Впечатления</a></li>
+    <li><a href="#pricing">Цены</a></li>
+    <li><a href="#faq">Вопросы</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+  <a href="#booking" class="nav-cta">Забронировать</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Меню"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="mobile-link">О нас</a>
+  <a href="#accommodations" class="mobile-link">Размещение</a>
+  <a href="#gallery" class="mobile-link">Галерея</a>
+  <a href="#experiences" class="mobile-link">Впечатления</a>
+  <a href="#pricing" class="mobile-link">Цены</a>
+  <a href="#faq" class="mobile-link">Вопросы</a>
+  <a href="#contact" class="mobile-link">Контакты</a>
+  <a href="#booking" class="mobile-link" style="color: var(--clr-accent);">Забронировать</a>
+</div>
+
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <span class="hero-tag">Роскошный лесной отдых</span>
+    <h1 class="hero-title">Там, где природа встречает<br><em>роскошь</em></h1>
+    <p class="hero-subtitle">Погрузитесь в мир, где вековые леса заботятся о вас. Откройте для себя глэмпинг по-новому — где дикая природа шепчет об уюте, а каждый рассвет рассказывает свою историю.</p>
+    <div class="hero-buttons">
+      <a href="#booking" class="btn-primary">Забронировать отдых</a>
+      <a href="#accommodations" class="btn-outline">Варианты размещения</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Листайте вниз</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">Лесные купола <span class="marquee-dot"></span> Домики на деревьях <span class="marquee-dot"></span> Наблюдение за звёздами <span class="marquee-dot"></span> Лесные тропы <span class="marquee-dot"></span> Горячие источники <span class="marquee-dot"></span> Вечера у костра <span class="marquee-dot"></span> Наблюдение за животными <span class="marquee-dot"></span> Органическая кухня <span class="marquee-dot"></span> Лесные купола <span class="marquee-dot"></span> Домики на деревьях <span class="marquee-dot"></span> Наблюдение за звёздами <span class="marquee-dot"></span> Лесные тропы <span class="marquee-dot"></span> Горячие источники <span class="marquee-dot"></span> Вечера у костра <span class="marquee-dot"></span> Наблюдение за животными <span class="marquee-dot"></span> Органическая кухня <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<section class="section about" id="about">
+  <div class="about-grid">
+    <div class="about-image-wrap reveal">
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/141a6066a-f879-4b44-a110-87f9a7c3606c.png" alt="Уютный интерьер глэмпинга" class="about-image">
+      <div class="about-image-accent"></div>
+      <div class="about-stats">
+        <div><div class="about-stat-num">12+</div><div class="about-stat-label">Лет</div></div>
+        <div><div class="about-stat-num">4.9</div><div class="about-stat-label">Рейтинг</div></div>
+        <div><div class="about-stat-num">8k+</div><div class="about-stat-label">Гостей</div></div>
+      </div>
+    </div>
+    <div class="about-text">
+      <span class="section-tag reveal">Наша история</span>
+      <h2 class="section-title reveal">Убежище, рождённое из <em>страсти</em></h2>
+      <p class="reveal">Расположенный в глубине 200 акров первозданного соснового леса, Wildwood Retreat был создан из простой, но глубокой веры: роскошь и природа не противоположности, а партнёры.</p>
+      <p class="reveal">Основанный в 2014 году парой энтузиастов природы, то, что начиналось как один купольный шатёр, превратилось в коллекцию уникальных домиков ручной работы — каждый из которых создан, чтобы гармонировать с ландшафтом, а не покорять его.</p>
+      <p class="reveal">Каждая деталь — от местной древесины до органического постельного белья — выбрана с намерением. Мы не просто предлагаем место для сна; мы предлагаем место, чтобы <strong style="color: var(--clr-accent);">восстановить связь</strong>.</p>
+      <div class="about-features reveal">
+        <div class="about-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Эко-строительство</span></div>
+        <div class="about-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Органический завтрак</span></div>
+        <div class="about-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Частные хот-табы</span></div>
+        <div class="about-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Консьерж 24/7</span></div>
+        <div class="about-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Можно с животными</span></div>
+        <div class="about-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Экскурсии с гидом</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section accommodations" id="accommodations">
+  <div class="section-header">
+    <span class="section-tag reveal">Размещение</span>
+    <h2 class="section-title reveal">Найдите свой идеальный <em>отдых</em></h2>
+    <p class="section-desc reveal">Каждый вариант тщательно продуман, чтобы погрузить вас в природу и обеспечить максимальный комфорт.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="acc-grid">
+    <div class="acc-card reveal reveal-delay-1">
+      <div class="acc-card-badge">Самый популярный</div>
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/149e62331-4f6d-4e0d-8bf2-58b3c29095c7.png" alt="Лесной купол" class="acc-card-img">
+      <div class="acc-card-overlay">
+        <h3 class="acc-card-name">Лесной купол</h3>
+        <p class="acc-card-desc">Геодезическое чудо среди вековых сосен с панорамными окнами для наблюдения за звёздами, кроватью king-size и собственной террасой с видом на кроны деревьев.</p>
+        <div class="acc-card-price"><span class="acc-card-price-num">$289</span><span class="acc-card-price-period">/ ночь</span></div>
+        <div class="acc-card-features">
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8v4h8z"/></svg><span>2 гостя</span></div>
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>35м²</span></div>
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg><span>Мин. 2 ночи</span></div>
+        </div>
+        <a href="#booking" class="acc-card-btn">Забронировать <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>
+    <div class="acc-card reveal reveal-delay-2">
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/146134952-2398-4516-9af3-dbcdb71a9b77.png" alt="Домик на дереве" class="acc-card-img">
+      <div class="acc-card-overlay">
+        <h3 class="acc-card-name">Домик на дереве</h3>
+        <p class="acc-card-desc">Расположенный в 4 метрах над землёй, этот кедровый домик ручной работы предлагает вход по верёвочному мосту, панорамную террасу и виды на многие километры.</p>
+        <div class="acc-card-price"><span class="acc-card-price-num">$349</span><span class="acc-card-price-period">/ ночь</span></div>
+        <div class="acc-card-features">
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8v4h8z"/></svg><span>3 гостя</span></div>
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>48м²</span></div>
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg><span>Мин. 2 ночи</span></div>
+        </div>
+        <a href="#booking" class="acc-card-btn">Забронировать <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>
+    <div class="acc-card reveal reveal-delay-3">
+      <div class="acc-card-badge">Новинка</div>
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/1acfdd9a0-fb7f-4457-94d3-d5ba8f2d0638.png" alt="Люкс у озера" class="acc-card-img">
+      <div class="acc-card-overlay">
+        <h3 class="acc-card-name">Люкс у озера</h3>
+        <p class="acc-card-desc">Наша жемчужина — роскошный люкс с собственной кедровой купелью, панорамными окнами во всю стену с видом на озеро и дровяным камином.</p>
+        <div class="acc-card-price"><span class="acc-card-price-num">$459</span><span class="acc-card-price-period">/ ночь</span></div>
+        <div class="acc-card-features">
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8v4h8z"/></svg><span>4 гостя</span></div>
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>65м²</span></div>
+          <div class="acc-card-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg><span>Мин. 3 ночи</span></div>
+        </div>
+        <a href="#booking" class="acc-card-btn">Забронировать <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section gallery" id="gallery">
+  <div class="section-header">
+    <span class="section-tag reveal">Галерея</span>
+    <h2 class="section-title reveal">Мгновения, застывшие в <em>тишине</em></h2>
+    <p class="section-desc reveal">Красота, которая ждёт вас в Wildwood Retreat, в одном взгляде.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/1d57b1445-1e02-4a9b-9a5c-3d3ae00b4076.png" alt="Вид с высоты на глэмпинг-курорт">
+      <div class="gallery-item-overlay"><div class="gallery-zoom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg></div></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/1b22f3d3d-ea95-4e84-ac3d-131274aa1f06.png" alt="Туманное лесное озеро на рассвете">
+      <div class="gallery-item-overlay"><div class="gallery-zoom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg></div></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/12893c7cb-6ecd-4bf5-b6dc-f5ff924e9146.png" alt="Вечер у костра">
+      <div class="gallery-item-overlay"><div class="gallery-zoom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg></div></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-1" onclick="openLightbox(this)">
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/141a6066a-f879-4b44-a110-87f9a7c3606c.png" alt="Уютный интерьер">
+      <div class="gallery-item-overlay"><div class="gallery-zoom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg></div></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2" onclick="openLightbox(this)">
+      <img src="https://image.qwenlm.ai/public_source/7cb99a92-4e5e-4d88-8310-d955e40259b2/1688e246e-5a7c-4a8e-82ea-ce2859ffd1e6.png" alt="Лесная тропа">
+      <div class="gallery-item-overlay"><div class="gallery-zoom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section experiences" id="experiences">
+  <div class="section-header">
+    <span class="section-tag reveal">Впечатления</span>
+    <h2 class="section-title reveal">Уникальные <em>приключения</em></h2>
+    <p class="section-desc reveal">Помимо вашего проживания, откройте мир незабываемых впечатлений, призванных углубить вашу связь с природой.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="exp-grid">
+    <div class="exp-card reveal reveal-delay-1">
+      <svg class="exp-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="28" cy="28" r="10"/><path d="M28 8v10M28 38v10M8 28h10M38 28h10"/><path d="M14 14l7 7M35 35l7 7M14 42l7-7M35 21l7-7"/></svg>
+      <h3>Лесные походы с гидом</h3>
+      <p>Исследуйте древние тропы с нашими опытными натуралистами, которые раскроют тайны лесной экосистемы.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-2">
+      <svg class="exp-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M28 6c-4 8-12 14-12 22a12 12 0 0024 0c0-8-8-14-12-22z"/><circle cx="28" cy="30" r="4"/><path d="M20 44c-4-2-6-6-6-10"/><path d="M36 44c4-2 6-6 6-10"/></svg>
+      <h3>Прогулки на каяках</h3>
+      <p>Плывите по безмятежному кристальному озеру на рассвете в окружении тумана и нежных птичьих трелей.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-3">
+      <svg class="exp-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M28 8l6 12h14l-11 8 4 14-13-9-13 9 4-14-11-8h14z"/></svg>
+      <h3>Звёздные ночи</h3>
+      <p>Расположитесь в нашей открытой обсерватории, пока наш астроном-гид раскрывает созвездия и космические чудеса.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-4">
+      <svg class="exp-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 44V20l16-12 16 12v24"/><rect x="22" y="30" width="12" height="14"/><path d="M12 20l16-12 16 12"/><circle cx="28" cy="16" r="3"/></svg>
+      <h3>Ужин у костра</h3>
+      <p>Насладитесь блюдами от шеф-повара из местных продуктов под звёздами у потрескивающего костра.</p>
+    </div>
+  </div>
+</section>
+
+<section class="parallax-section">
+  <div class="parallax-bg" id="parallaxBg"></div>
+  <div class="parallax-overlay"></div>
+  <div class="parallax-content reveal">
+    <p class="parallax-quote">"В каждой прогулке с природой человек получает гораздо больше, чем ищет."</p>
+    <span class="parallax-author">— Джон Мьюир</span>
+  </div>
+</section>
+
+<section class="section pricing" id="pricing">
+  <div class="section-header">
+    <span class="section-tag reveal">Цены</span>
+    <h2 class="section-title reveal">Выберите свой <em>формат</em></h2>
+    <p class="section-desc reveal">Прозрачные цены, всё включено. Никаких скрытых платежей, только чистая природа.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal reveal-delay-1">
+      <h3 class="pricing-name">Побег</h3>
+      <p class="pricing-desc">Идеально для быстрой перезагрузки</p>
+      <div class="pricing-amount"><span class="pricing-currency">$</span><span class="pricing-value">289</span><span class="pricing-period"> / ночь</span></div>
+      <ul class="pricing-features">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Лесной купол</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Органический завтрак включён</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Приветственная корзина и дрова</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Доступ к пешим тропам</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Бесплатный Wi-Fi</li>
+      </ul>
+      <button class="pricing-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Выбрать тариф</button>
+    </div>
+    <div class="pricing-card featured reveal reveal-delay-2">
+      <div class="pricing-popular">Самый популярный</div>
+      <h3 class="pricing-name">Ретрит</h3>
+      <p class="pricing-desc">Полный опыт Wildwood</p>
+      <div class="pricing-amount"><span class="pricing-currency">$</span><span class="pricing-value">349</span><span class="pricing-period"> / ночь</span></div>
+      <ul class="pricing-features">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Домик на дереве</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Всё питание включено</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Лесной поход с гидом</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Доступ к частной купели</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Вечер у костра</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Каякинг и экскурсии</li>
+      </ul>
+      <button class="pricing-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Выбрать тариф</button>
+    </div>
+    <div class="pricing-card reveal reveal-delay-3">
+      <h3 class="pricing-name">Убежище</h3>
+      <p class="pricing-desc">Максимальная роскошь на природе</p>
+      <div class="pricing-amount"><span class="pricing-currency">$</span><span class="pricing-value">459</span><span class="pricing-period"> / ночь</span></div>
+      <ul class="pricing-features">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Люкс у озера</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Личный шеф-повар и питание</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Персональный гид-натуралист</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Частная кедровая купель</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Сеанс наблюдения за звёздами</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Спа-процедуры включены</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Трансфер из аэропорта</li>
+      </ul>
+      <button class="pricing-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Выбрать тариф</button>
+    </div>
+  </div>
+</section>
+
+<section class="section testimonials" id="testimonials">
+  <div class="section-header">
+    <span class="section-tag reveal">Отзывы</span>
+    <h2 class="section-title reveal">Слова наших <em>гостей</em></h2>
+    <p class="section-desc reveal">Не верьте нам на слово — послушайте тех, кто уже испытал это волшебство.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="testimonials-slider reveal">
+    <div class="testimonials-track" id="testimonialsTrack">
+      <div class="testimonial-slide">
+        <div class="testimonial-stars"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <p class="testimonial-text">"Мы приехали на выходные и остались ещё на три дня. Купол был волшебным — просыпаться под пение птиц и солнечный свет, проникающий сквозь кроны деревьев, невозможно описать словами. Это место меняет вас."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">Е</div><div class="testimonial-info"><h4>Елена и Марк</h4><span>Поездка на годовщину, 2025</span></div></div>
+      </div>
+      <div class="testimonial-slide">
+        <div class="testimonial-stars"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <p class="testimonial-text">"Домик на дереве превзошёл все наши мечты. Наши дети до сих пор говорят о нём спустя месяцы. Поход с гидом был невероятным — наш натуралист знал каждое растение и птицу. Чистое совершенство."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">Х</div><div class="testimonial-info"><h4>Семья Харрисон</h4><span>Семейный отпуск, 2025</span></div></div>
+      </div>
+      <div class="testimonial-slide">
+        <div class="testimonial-stars"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <p class="testimonial-text">"Как человек, который пишет о путешествиях профессионально, я видел всё. Wildwood — это другое. Это не просто направление — это ощущение. Люкс с частной купелью? Абсолютно преображающий."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">А</div><div class="testimonial-info"><h4>Анна Чен</h4><span>Тревел-журналист, 2026</span></div></div>
+      </div>
+    </div>
+    <div class="testimonial-arrows">
+      <button class="testimonial-arrow" id="prevTestimonial" aria-label="Предыдущий"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <button class="testimonial-arrow" id="nextTestimonial" aria-label="Следующий"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="testimonial-controls">
+      <button class="testimonial-dot active" data-index="0" aria-label="Слайд 1"></button>
+      <button class="testimonial-dot" data-index="1" aria-label="Слайд 2"></button>
+      <button class="testimonial-dot" data-index="2" aria-label="Слайд 3"></button>
+    </div>
+  </div>
+</section>
+
+<section class="section faq" id="faq">
+  <div class="section-header">
+    <span class="section-tag reveal">Часто задаваемые вопросы</span>
+    <h2 class="section-title reveal">Частые <em>вопросы</em></h2>
+    <p class="section-desc reveal">Всё, что нужно знать перед вашим путешествием в Wildwood.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item reveal">
+      <button class="faq-question" onclick="toggleFaq(this)"><span>Что включено в проживание?</span><span class="faq-icon">+</span></button>
+      <div class="faq-answer"><p>Всё проживание включает органический завтрак, приветственную корзину с местными угощениями, дрова для вашего костровища, доступ ко всем пешим тропам, бесплатный Wi-Fi и круглосуточную поддержку консьержа. Более высокие тарифы включают дополнительное питание, экскурсии с гидом и спа-процедуры.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-question" onclick="toggleFaq(this)"><span>Как добраться до Wildwood Retreat?</span><span class="faq-icon">+</span></button>
+      <div class="faq-answer"><p>Мы находимся в 2,5 часах езды от ближайшего крупного города. После бронирования вы получите подробные направления, включая живописный маршрут. Мы также предлагаем трансфер из аэропорта для гостей тарифа «Убежище». GPS-координаты отправляются за 48 часов до прибытия.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-question" onclick="toggleFaq(this)"><span>Это безопасно? Что насчёт диких животных?</span><span class="faq-icon">+</span></button>
+      <div class="faq-answer"><p>Абсолютно безопасно. Наши домики полностью закрыты и защищены. Вы можете увидеть оленей, лис и различные виды птиц, но все потенциально опасные животные находятся под контролем нашей команды. Мы проводим подробный инструктаж по прибытии, и наш персонал доступен круглосуточно.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-question" onclick="toggleFaq(this)"><span>Какие условия отмены бронирования?</span><span class="faq-icon">+</span></button>
+      <div class="faq-answer"><p>Бесплатная отмена за 14 дней до даты заезда. При отмене за 7–14 дней возвращается 50% стоимости. Менее чем за 7 дней возврат не предусмотрен, но мы предлагаем перенос на будущую дату в течение 12 месяцев без дополнительной платы.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-question" onclick="toggleFaq(this)"><span>Можно ли с животными?</span><span class="faq-icon">+</span></button>
+      <div class="faq-answer"><p>Да! Воспитанные собаки приветствуются в Лесном куполе и Домике на дереве. Мы просим держать собак на поводке в общих зонах и предоставляем миски, лакомства и карту для прогулок с собакой. Небольшая плата за животное — $35 за всё проживание. Люкс у озера не подходит для животных.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-question" onclick="toggleFaq(this)"><span>Когда лучше всего приезжать?</span><span class="faq-icon">+</span></button>
+      <div class="faq-answer"><p>Каждый сезон дарит уникальные впечатления! Весна приносит полевые цветы и миграцию птиц, лето — тёплые ночи для наблюдения за звёздами, осень раскрашивает лес в золото и багрянец, а зима создаёт волшебную заснеженную сказку. Мы открыты круглый год с сезонными активностями для каждого периода.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="cta-overlay"></div>
+  <div class="cta-content">
+    <span class="section-tag reveal">Готовы отключиться?</span>
+    <h2 class="cta-title reveal">Ваш лес ждёт. <em>Начните путешествие.</em></h2>
+    <p class="cta-desc reveal">Ограниченная доступность в каждом сезоне. Забронируйте даты сейчас и шагните в мир, где время замедляется, а природа говорит.</p>
+    <div class="hero-buttons reveal">
+      <a href="#booking" class="btn-primary">Забронировать</a>
+      <a href="#contact" class="btn-outline">Связаться с нами</a>
+    </div>
+  </div>
+</section>
+
+<section class="section contact" id="contact">
+  <div class="section-header">
+    <span class="section-tag reveal">Контакты и бронирование</span>
+    <h2 class="section-title reveal">Начните своё <em>приключение</em></h2>
+    <p class="section-desc reveal">Есть вопросы или готовы забронировать? Свяжитесь с нами, и мы организуем ваше идеальное путешествие в Wildwood.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="contact-grid" id="booking">
+    <div class="contact-info reveal">
+      <h3>Спланируем ваш отдых</h3>
+      <p>Будь то празднование особого события, цифровой детокс или просто желание объятий природы — мы здесь, чтобы сделать это необыкновенным.</p>
+      <div class="contact-detail">
+        <div class="contact-detail-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><h4>Адрес</h4><span>Лесной заповедник Wildwood, Маршрут 7<br>Пайн Ридж, PR 45210</span></div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+        <div><h4>Телефон</h4><span>+1 (555) 234-5678</span></div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div><h4>Email</h4><span>hello@wildwoodretreat.com</span></div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><h4>Заезд / Выезд</h4><span>Заезд: 15:00 — Выезд: 11:00</span></div>
+      </div>
+      <div class="contact-socials">
+        <a href="#" class="contact-social" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#" class="contact-social" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+        <a href="#" class="contact-social" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg></a>
+        <a href="#" class="contact-social" aria-label="Pinterest"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 01.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg></a>
+      </div>
+    </div>
+    <form class="contact-form reveal" id="contactForm" onsubmit="handleSubmit(event)">
+      <div class="form-row">
+        <div class="form-group"><label for="firstName">Имя</label><input type="text" id="firstName" placeholder="Иван" required></div>
+        <div class="form-group"><label for="lastName">Фамилия</label><input type="text" id="lastName" placeholder="Иванов" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="email">Эл. почта</label><input type="email" id="email" placeholder="ivan@example.com" required></div>
+        <div class="form-group"><label for="phone">Телефон</label><input type="tel" id="phone" placeholder="+7 (999) 000-0000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="checkIn">Дата заезда</label><input type="date" id="checkIn" required></div>
+        <div class="form-group"><label for="checkOut">Дата выезда</label><input type="date" id="checkOut" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="accommodation">Размещение</label>
+          <select id="accommodation"><option value="">Выберите размещение</option><option value="dome">Лесной купол — $289/ночь</option><option value="treehouse">Домик на дереве — $349/ночь</option><option value="spa">Люкс у озера — $459/ночь</option></select>
+        </div>
+        <div class="form-group">
+          <label for="guests">Количество гостей</label>
+          <select id="guests"><option value="1">1 гость</option><option value="2" selected>2 гостя</option><option value="3">3 гостя</option><option value="4">4 гостя</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label for="message">Особые пожелания</label><textarea id="message" placeholder="Празднование годовщины, особые требования к питанию, путешествуем с животным..."></textarea></div>
+      <button type="submit" class="form-submit" id="submitBtn">Отправить заявку</button>
+    </form>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#hero" class="nav-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28"><path d="M12 2L4 8v10a2 2 0 002 2h12a2 2 0 002-2V8l-8-6z"/><path d="M9 22V12h6v10"/><path d="M12 2v6"/></svg>Wildwood</a>
+      <p>Роскошный лесной глэмпинг, где красота природы встречает изысканный комфорт. Сбегите от обыденности, откройте необыкновенное.</p>
+    </div>
+    <div class="footer-col"><h4>Навигация</h4><ul><li><a href="#about">О нас</a></li><li><a href="#accommodations">Размещение</a></li><li><a href="#experiences">Впечатления</a></li><li><a href="#gallery">Галерея</a></li><li><a href="#pricing">Цены</a></li></ul></div>
+    <div class="footer-col"><h4>Информация</h4><ul><li><a href="#faq">Вопросы и ответы</a></li><li><a href="#">Путеводитель</a></li><li><a href="#">Экология</a></li><li><a href="#">Подарочные карты</a></li><li><a href="#">Вакансии</a></li></ul></div>
+    <div class="footer-col"><h4>Правовая информация</h4><ul><li><a href="#">Политика конфиденциальности</a></li><li><a href="#">Условия использования</a></li><li><a href="#">Политика cookie</a></li><li><a href="#">Доступность</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Wildwood Retreat. Все права защищены.</p>
+    <div class="footer-bottom-links"><a href="#">Конфиденциальность</a><a href="#">Условия</a><a href="#">Карта сайта</a></div>
+  </div>
+</footer>
+
+<button class="back-to-top" id="backToTop" aria-label="Наверх"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg></button>
+
+<script>
+  const loader = document.getElementById('loader');
+  const loaderBar = document.getElementById('loaderBar');
+  let loadProgress = 0;
+  const loadInterval = setInterval(() => {
+    loadProgress += Math.random() * 15 + 5;
+    if (loadProgress >= 100) { loadProgress = 100; clearInterval(loadInterval); setTimeout(() => { loader.classList.add('loader-hidden'); document.body.style.overflow = ''; }, 400); }
+    loaderBar.style.width = loadProgress + '%';
+  }, 200);
+
+  const cursorDot = document.getElementById('cursorDot');
+  const cursorRing = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; cursorDot.style.left = mouseX + 'px'; cursorDot.style.top = mouseY + 'px'; });
+  function animateCursorRing() { ringX += (mouseX - ringX) * 0.15; ringY += (mouseY - ringY) * 0.15; cursorRing.style.left = ringX + 'px'; cursorRing.style.top = ringY + 'px'; requestAnimationFrame(animateCursorRing); }
+  animateCursorRing();
+  const hoverTargets = document.querySelectorAll('a, button, .acc-card, .gallery-item, .exp-card, .faq-question');
+  hoverTargets.forEach(el => { el.addEventListener('mouseenter', () => { cursorDot.classList.add('hovering'); cursorRing.classList.add('hovering'); }); el.addEventListener('mouseleave', () => { cursorDot.classList.remove('hovering'); cursorRing.classList.remove('hovering'); }); });
+
+  const nav = document.getElementById('nav');
+  const navToggle = document.getElementById('navToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mobileLinks = document.querySelectorAll('.mobile-link');
+  window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 80); document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 600); });
+  navToggle.addEventListener('click', () => { navToggle.classList.toggle('active'); mobileMenu.classList.toggle('open'); document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : ''; });
+  mobileLinks.forEach(link => { link.addEventListener('click', () => { navToggle.classList.remove('active'); mobileMenu.classList.remove('open'); document.body.style.overflow = ''; }); });
+
+  document.getElementById('backToTop').addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  const particlesContainer = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) { const particle = document.createElement('div'); particle.classList.add('particle'); particle.style.left = Math.random() * 100 + '%'; particle.style.animationDuration = (Math.random() * 10 + 8) + 's'; particle.style.animationDelay = (Math.random() * 10) + 's'; const sz = (Math.random() * 3 + 1) + 'px'; particle.style.width = sz; particle.style.height = sz; particlesContainer.appendChild(particle); }
+
+  const heroBg = document.getElementById('heroBg');
+  window.addEventListener('scroll', () => { const scrolled = window.scrollY; if (scrolled < window.innerHeight) { heroBg.style.transform = 'scale(1.1) translateY(' + (scrolled * 0.3) + 'px)'; } });
+
+  const parallaxBg = document.getElementById('parallaxBg');
+  const parallaxSection = document.querySelector('.parallax-section');
+  window.addEventListener('scroll', () => { const rect = parallaxSection.getBoundingClientRect(); if (rect.top < window.innerHeight && rect.bottom > 0) { const offset = (rect.top / window.innerHeight) * 100; parallaxBg.style.transform = 'translateY(' + offset + 'px)'; } });
+
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); } }); }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  reveals.forEach(el => revealObserver.observe(el));
+
+  const track = document.getElementById('testimonialsTrack');
+  const dots = document.querySelectorAll('.testimonial-dot');
+  let currentSlide = 0;
+  const totalSlides = 3;
+  function goToSlide(index) { currentSlide = index; track.style.transform = 'translateX(-' + (currentSlide * 100) + '%)'; dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+  document.getElementById('nextTestimonial').addEventListener('click', () => { goToSlide((currentSlide + 1) % totalSlides); });
+  document.getElementById('prevTestimonial').addEventListener('click', () => { goToSlide((currentSlide - 1 + totalSlides) % totalSlides); });
+  dots.forEach(dot => { dot.addEventListener('click', () => { goToSlide(parseInt(dot.dataset.index)); }); });
+  setInterval(() => { goToSlide((currentSlide + 1) % totalSlides); }, 6000);
+
+  function toggleFaq(btn) { const item = btn.parentElement; const wasOpen = item.classList.contains('open'); document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open')); if (!wasOpen) item.classList.add('open'); }
+
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  function openLightbox(el) { const img = el.querySelector('img'); lightboxImg.src = img.src; lightboxImg.alt = img.alt; lightbox.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  function closeLightbox() { lightbox.classList.remove('open'); document.body.style.overflow = ''; }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+  function handleSubmit(e) { e.preventDefault(); const btn = document.getElementById('submitBtn'); const originalText = btn.textContent; btn.textContent = 'Отправка...'; btn.style.opacity = '0.7'; setTimeout(() => { btn.textContent = '✓ Заявка отправлена!'; btn.style.background = '#2ecc71'; btn.style.opacity = '1'; setTimeout(() => { btn.textContent = originalText; btn.style.background = ''; document.getElementById('contactForm').reset(); }, 3000); }, 1500); }
+
+  const today = new Date().toISOString().split('T')[0];
+  const checkIn = document.getElementById('checkIn');
+  const checkOut = document.getElementById('checkOut');
+  if (checkIn) checkIn.setAttribute('min', today);
+  if (checkOut) { checkOut.setAttribute('min', today); if (checkIn) checkIn.addEventListener('change', () => { checkOut.setAttribute('min', checkIn.value); }); }
+
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => { anchor.addEventListener('click', function(e) { const target = document.querySelector(this.getAttribute('href')); if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); });
+
+  const statNums = document.querySelectorAll('.about-stat-num');
+  const counterObserver = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { const el = entry.target; const text = el.textContent; const num = parseFloat(text); const suffix = text.replace(/[\d.]/g, ''); const isDecimal = text.includes('.'); let current = 0; const increment = num / 60; const timer = setInterval(() => { current += increment; if (current >= num) { current = num; clearInterval(timer); } el.textContent = (isDecimal ? current.toFixed(1) : Math.floor(current)) + suffix; }, 25); counterObserver.unobserve(el); } }); }, { threshold: 0.5 });
+  statNums.forEach(el => counterObserver.observe(el));
+</script>
+</body>
+</html>
+
